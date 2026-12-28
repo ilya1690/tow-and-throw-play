@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tow &amp; Throw — погоня с грузом</title>
+<meta name="description" content="Зацепи груз, уйди от патруля и брось добычу на катер. Аркада с 36 главами. Играй в браузере или скачай для Android и Windows.">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css?v=43">
+<meta property="og:type" content="website"><meta property="og:title" content="TOW &amp; THROW — погоня за пончиком"><meta property="og:description" content="Зацепи груз, уйди от полиции и попади на катер. Играй в браузере или скачай игру для Android и Windows."><meta property="og:image" content="https://ilya1690.github.io/tow-and-throw-play/preview.jpg"><meta property="og:url" content="https://ilya1690.github.io/tow-and-throw-play/"><meta name="twitter:card" content="summary_large_image"></head><body>
+<header id="home"><nav>
+<a class="brand" href="#home"><i>///</i> TOW<span>&amp;</span>THROW</a>
+<a href="#how">Как играть</a><a href="#ride">Машины</a><a class="down" href="#get">↓ Скачать</a></nav></header>
+<main>
+<section class="hero">
+<div class="art"><img src="winter.webp" alt="Пикап уходит от погони с пончиком на тросе" fetchpriority="high"></div>
+<div class="wrap">
+<div class="tag">4 района &nbsp; / &nbsp; 36 глав</div>
+<h1>TOW <b>&amp;</b><br><span>THROW</span></h1>
+<p>Утащи пончик. Уйди от погони.<br>Забрось его на катер!</p>
+<div class="actions"><a class="cta" href="play/">▶ &nbsp;Играть</a><button class="watch" aria-haspopup="dialog"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path fill="currentColor" d="M10 8l6 4-6 4Z"/></svg>Геймплей</button></div>
+</div>
+<button class="weather" type="button" aria-pressed="false">☀ &nbsp; В порт</button>
+</section>
+<dialog aria-label="Геймплей"><form method="dialog"><button aria-label="Закрыть">×</button></form>
+<video controls playsinline preload="none" poster="winter-jump.jpg" aria-label="Погоня и бросок, видео без звука" src="preview-wide.mp4"></video></dialog>
+<section id="how"><div class="wrap">
+<h2>Как играть<span>?</span></h2>
+<div class="steps">
+<article><figure><img src="port-chase.jpg" alt="Крюк эвакуатора у груза"><em>01</em></figure><h3>Зацепи груз</h3><p>Сдай назад к грузу. Когда круг станет зелёным, удерживай <kbd>E</kbd> или кнопку зацепа.</p></article>
+<article><figure><img src="winter-jump.jpg" alt="Прыжок с грузом через канал"><em>02</em></figure><h3>Уйди от погони</h3><p>Следуй по стрелкам к причалу. Рули с помощью <kbd>WASD</kbd> или кнопок на экране. На поворотах береги трос.</p></article>
+<article><figure><img src="port-aim.jpg" alt="Прицел на палубе катера"><em>03</em></figure><h3>Попади на катер</h3><p>Удерживай <kbd>Пробел</kbd> или кнопку броска. Отпусти, когда прицел окажется на палубе.</p></article>
+</div></div></section>
+<section id="ride"><div class="wrap">
+<div class="spec"><h2>Твой гараж</h2>
+<div class="tabs"><button aria-pressed="true">Пикап</button><button aria-pressed="false">Эвакуатор</button><button aria-pressed="false">Тягач</button></div>
+<div aria-live="polite"><h3 id="skill">Турбо +55%</h3><p id="desc">Разгонись на прямой и оставь патруль позади. Тянет до 1 100 кг.</p></div>
+<a href="play/">Открыть игру →</a></div>
+<div class="bay"><img id="car" src="pickup.webp" alt="Пикап в гараже" loading="lazy"></div>
+</div></section>
+<section id="get"><div class="wrap"><h2>Играй офлайн</h2>
+<div class="downloads"><a download href="TowThrow-Windows-x64.zip"><svg viewBox="0 0 24 24"><path d="M1 4l9-1.3V11H1zm11-1.6L23 1v10H12zM1 13h9v8.3L1 20zm11 0h11v10l-11-1.4z"/></svg>Windows <small>ZIP ↓</small></a>
+<a download href="TowThrow.apk"><svg viewBox="0 0 24 24"><path d="M1 18a11 11 0 0122 0zM5 4l4 6m10-6l-4 6" stroke="currentColor" stroke-width="1.6"/><circle cx="7" cy="14" r="1.3" fill="white"/><circle cx="17" cy="14" r="1.3" fill="white"/></svg>Android <small>APK ↓</small></a></div>
+<p>У каждой версии своё сохранение.</p>
+<details><summary>Как установить?</summary>Windows 10/11 x64 с WebView2. Распакуй архив и открой TowThrow.exe. На Android 8+ нужен актуальный WebView с WebGL 2. Открой скачанный APK. Обе сборки предварительные.</details></div></section>
+</main><footer><nav><a class="brand" href="#home"><i>///</i> TOW<span>&amp;</span>THROW</a><a href="#home">Наверх ↑</a></nav></footer>
+<script>
+const modal=document.querySelector('dialog'),clip=modal.querySelector('video');
+document.querySelector('.watch').onclick=()=>{modal.showModal();clip.play().catch(()=>{})};
+modal.onclose=()=>clip.pause();
+modal.onclick=e=>{if(e.target===modal)modal.close()};
+const weather=document.querySelector('.weather'),art=document.querySelector('.art img');
+weather.onclick=()=>{const sunny=weather.getAttribute('aria-pressed')!=='true';weather.setAttribute('aria-pressed',sunny);weather.textContent=sunny?'❄  В бухту':'☀  В порт';art.src=sunny?'port.webp':'winter.webp';art.alt=sunny?'Погоня в порту':'Погоня в Снежной бухте'};
+const fleet=[['pickup','Турбо +55%','Разгонись на прямой и оставь патруль позади. Тянет до 1 100 кг.'],['truck','Лебёдка ×1,6','Подтяни груз перед поворотом, чтобы пройти узкую улицу. Тянет до 2 000 кг.'],['heavy','Таран ×3','Пробейся через патруль с тяжёлой добычей. Тянет до 3 200 кг.']];
+const tabs=document.querySelectorAll('.tabs button');
+tabs.forEach((b,i)=>b.onclick=()=>{tabs.forEach(t=>t.setAttribute('aria-pressed',t===b));const [id,label,copy]=fleet[i];const car=document.querySelector('#car');car.src=id+'.webp';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)car.animate([{opacity:.55,transform:'scale(1.05)'},{opacity:1,transform:'scale(1)'}],{duration:240});car.alt=b.textContent+' в гараже';document.querySelector('#skill').textContent=label;document.querySelector('#desc').textContent=copy});
+</script></body></html>

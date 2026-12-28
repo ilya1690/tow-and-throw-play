@@ -1,0 +1,1 @@
+var e={beltX:-42,jetX:65,runwayX:-72,jetZ:43,period:420,active:105,boost:1.28,push:5},t=e,n=t=>t%e.period<e.active;function r(t,r,i,a){let o=Math.abs(t.x-e.runwayX)<6&&t.z<-9&&t.z>-72,s=Math.abs(t.x-e.beltX)<3&&t.z>14&&t.z<71,c=n(r)&&Math.abs(t.z-e.jetZ)<5&&t.x>e.jetX-4&&t.x<e.jetX+1,l=!i&&!a;return{boost:o?e.boost:1,x:l&&c?e.push:0,z:l&&s?-3:0}}export{t as n,n as r,r as t};

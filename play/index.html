@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Tow &amp; Throw</title>
+    <script data-pg02-bootstrap>
+/* PG02 bootstrap is inline so it can recover before any ES module executes. */
+(() => {
+ 'use strict';
+ const idleLimit=40000, totalLimit=115000;
+ let state='loading',last=performance.now(),idle=0,total=0,stage=0;
+ let visible=!document.hidden,timer,reason='',bound=false;
+ const mark=name=>{try{performance.mark('tow/boot:'+name)}catch{}};
+ const get=id=>document.getElementById(id);
+ function account(){
+  const now=performance.now(),delta=Math.max(0,now-last);last=now;
+  if(visible){idle+=delta;total+=delta;}
+ }
+ function cancel(){clearTimeout(timer);timer=undefined;}
+ function arm(){
+  cancel();
+  if(state==='loading'&&visible)timer=setTimeout(check,Math.max(0,Math.min(idleLimit-idle,totalLimit-total)));
+ }
+ function check(){
+  account();
+  if(state==='loading'&&(idle>=idleLimit||total>=totalLimit))failure('timeout');
+  else arm();
+ }
+ function display(){
+  const panel=get('pg02-start-error'),button=get('pg02-retry');
+  if(!panel||!button)return;
+  if(!bound){
+   bound=true;
+   panel.addEventListener('cancel',e=>e.preventDefault());
+   button.addEventListener('click',()=>{
+    if(state!=='error')return;
+    state='reloading';button.disabled=true;
+    mark('retry');
+    try{location.reload()}catch{state='error';button.disabled=false;}
+   });
+  }
+  const show=state==='error'||state==='reloading';
+  if(!show){if(panel.open)try{panel.close()}catch{panel.removeAttribute('open')}panel.hidden=true;return;}
+  panel.hidden=false;
+  if(!panel.open){try{panel.showModal()}catch{panel.setAttribute('open','');}}
+  if(state!=='error')return;
+  const splash=get('snow-load');
+  if(splash){splash.hidden=true;splash.style.pointerEvents='none';}
+  let language=document.documentElement.lang;
+  // Before the failed entry can initialize its own locale, read only the
+  // same existing preference; never mutate language/storage from this shell.
+  try{
+   const saved=globalThis.localStorage?.getItem('tow-language-v1');
+   if(saved==='ru'||saved==='en')language=saved;
+  }catch{}
+  const en=language?.toLowerCase().startsWith('en');
+  if(reason==='graphics'){
+   get('pg02-error-title').textContent=en?'Graphics unavailable':'Графика недоступна';
+   get('pg02-error-copy').textContent=en
+    ?'The game needs WebGL 2. Try a current browser with hardware acceleration enabled. If you change graphics settings, check again.'
+    :'Для игры нужен WebGL 2. Попробуй современный браузер с включённым аппаратным ускорением. Если изменишь настройки графики, проверь снова.';
+   button.textContent=en?'Check again':'Проверить снова';
+  }else{
+   get('pg02-error-title').textContent=en?'The game didn’t load':'Игра не загрузилась';
+  get('pg02-error-copy').textContent=reason==='timeout'
+   ?(en?'Loading is taking longer than usual. Try again.':'Загрузка заняла слишком много времени. Попробуй ещё раз.')
+   :(en?'Some game files couldn’t load. Check your connection and try again.':'Не удалось загрузить файлы игры. Проверь подключение и попробуй снова.');
+   button.textContent=en?'Try again':'Повторить';
+  }
+  if(visible&&(!document.activeElement||document.activeElement===document.body))button.focus({preventScroll:true});
+ }
+ function failure(code){
+  if(state!=='loading')return;
+  state='error';reason=code;cancel();mark('failed-'+code);display();
+ }
+ const milestones={18:'entry',34:'profile',51:'district',68:'physics-request',85:'physics-library'};
+ function checkpoint(value){
+  if(state!=='loading'||!Object.hasOwn(milestones,value)||value<=stage)return;
+  account();stage=value;idle=0;mark(milestones[value]);arm();
+ }
+ function ready(){
+  if(state==='ready'||state==='reloading')return;
+  state='ready';cancel();mark('ready');display();
+  document.removeEventListener('visibilitychange',visibility);
+  window.removeEventListener('error',onerror,true);
+ }
+ function visibility(){
+  account();visible=!document.hidden;
+  if(!visible){cancel();return;}
+  if(state==='loading')check();else display();
+ }
+ function onerror(event){
+  const entry=document.querySelector('script[data-pg02-entry]');
+  if(!entry)return;
+  if(event.target===entry||(event.filename&&event.filename===entry.src))failure('entry');
+ }
+ Object.defineProperty(globalThis,'towBootPG02',{value:Object.freeze({checkpoint,ready,failure}),configurable:false});
+ window.addEventListener('error',onerror,true);
+ document.addEventListener('visibilitychange',visibility);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',display,{once:true});else display();
+ arm();
+})();
+</script>
+    <script data-pg02-entry type="module" crossorigin src="./assets/game61-1ec7820c12e7af5d8884.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/art-620ebf3bfa56706e5ed4bfece537d1e2fa.js">
+    <link rel="modulepreload" crossorigin href="./assets/three.module-b6cb73f2f61fc8-72f3db5430919e92d3c0.js">
+    <link rel="modulepreload" crossorigin href="./assets/wind-B1T-c9GT.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-ae2c84f50502.css">
+  <link rel="stylesheet" href="./assets/ui61-0526d8d42c33cc3e28c5.css"><meta name="tow-release" content="61">
+  </head>
+  <body>
+    <div id="snow-load" role="progressbar" aria-label="Загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4" style="position:fixed;inset:0;z-index:2147483640;background:#081735;color:white;overflow:hidden;font:bold 16px Arial;pointer-events:none">
+      <img src="./assets/winter-MZjHUOye.webp" fetchpriority="high" alt="" style="width:100%;height:100%;object-fit:cover;object-position:77% center">
+      <div style="background:linear-gradient(transparent,#051630ed);position:absolute;inset:auto 0 0;padding:12vh 9vw 7vh">
+        <strong style="font:italic 1000 clamp(32px,6vw,78px) Arial;letter-spacing:-.06em">TOW &amp; <span style="color:#ffdc35">THROW</span></strong>
+        <div style="background:#102749;border-radius:20px;overflow:hidden;margin:12px 0;height:12px"><div style="background:linear-gradient(90deg,#ff982c,#ffe55a);height:100%;width:100%;transform-origin:left center;transform:scaleX(.04);border-radius:20px" id="load-fill"></div></div>
+        <span id="load-caption">Загрузка…</span>
+      </div>
+    </div>
+<style>
+ #pg02-start-error[hidden]{display:none!important}
+ #pg02-start-error{position:fixed;inset:0;z-index:2147483641;display:grid;place-items:center;overflow:auto;margin:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;border:0;background:#081735ed;color:#f8f6fa;padding:1rem;font:500 1rem/1.5 system-ui,sans-serif}
+ #pg02-start-error>div{box-sizing:border-box;width:min(100%,29rem);border:1px solid #557080;border-top:3px solid #ffc550;border-radius:12px;padding:clamp(1rem,5vw,2rem);background:#102436}
+ #pg02-start-error h2{margin:0;color:#fff4d8;font-size:clamp(1.4rem,4vw,2rem);line-height:1.15}
+ #pg02-start-error p{margin:0.75rem 0 1.25rem;color:#d4e4ea}
+ #pg02-retry{min-width:9rem;min-height:44px;background:#ffc550;color:#101822;border:2px solid transparent;border-radius:7px;padding:8px 18px;font:800 1rem system-ui;cursor:pointer}
+ #pg02-retry:focus-visible{outline:2px solid #ffffff;outline-offset:3px}
+ #pg02-retry:disabled{opacity:.68}
+</style>
+<dialog hidden id="pg02-start-error" aria-labelledby="pg02-error-title" aria-describedby="pg02-error-copy" role="alertdialog">
+ <div>
+  <h2 id="pg02-error-title">Игра не загрузилась</h2>
+  <p id="pg02-error-copy">Проверь подключение и попробуй снова.</p>
+  <button type="button" id="pg02-retry">Повторить</button>
+ </div>
+</dialog>
+    <main>
+      <h1>Tow &amp; Throw</h1>
+      <p role="status" id="status">Загрузка…</p>
+    </main>
+  </body>
+</html>
