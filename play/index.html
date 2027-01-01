@@ -80,6 +80,7 @@
   account();stage=value;idle=0;mark(milestones[value]);arm();
  }
  function ready(){
+  if(styleFailed130)return;
   if(state==='ready'||state==='reloading')return;
   state='ready';cancel();mark('ready');display();
   document.removeEventListener('visibilitychange',visibility);
@@ -90,24 +91,40 @@
   if(!visible){cancel();return;}
   if(state==='loading')check();else display();
  }
+ // Module evaluation can begin after a failed stylesheet request. Remember its
+ // error even when no DOM body exists yet; a broken UI must never admit a run.
+ let styleFailed130=false;
+ const loadedStyles130=new WeakSet();
+ function noteStyle130(event){if(event.target?.hasAttribute?.('data-tow-required-style130'))loadedStyles130.add(event.target);}
+ document.addEventListener('load',noteStyle130,true);
+ function styles130(){
+  document.removeEventListener('load',noteStyle130,true);
+  if(styleFailed130){display();return new Promise(()=>{});}
+  const waiting=Array.from(document.querySelectorAll('link[data-tow-required-style130]')).filter(link=>!loadedStyles130.has(link)&&!(document.readyState==='complete'&&link.sheet));
+  if(!waiting.length)return null;
+  return Promise.all(waiting.map(link=>new Promise(done=>link.addEventListener('load',done,{once:true}))));
+ }
  function onerror(event){
+  if(event.target?.hasAttribute?.('data-tow-required-style130')){
+   styleFailed130=true;failure('style');return;
+  }
   const entry=document.querySelector('script[data-pg02-entry]');
   if(!entry)return;
   if(event.target===entry||(event.filename&&event.filename===entry.src))failure('entry');
  }
- Object.defineProperty(globalThis,'towBootPG02',{value:Object.freeze({checkpoint,ready,failure}),configurable:false});
+ Object.defineProperty(globalThis,'towBootPG02',{value:Object.freeze({checkpoint,ready,failure,styles130}),configurable:false});
  window.addEventListener('error',onerror,true);
  document.addEventListener('visibilitychange',visibility);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',display,{once:true});else display();
  arm();
 })();
 </script>
-    <script data-pg02-entry type="module" crossorigin src="./assets/game61-64980deb9f3f38856109.js"></script>
+    <script data-pg02-entry type="module" crossorigin src="./assets/game61-4e8e6ad5d011e2272fc3.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/art-620ebf3bfa56706e5ed4bfece537d1e2fa.js">
     <link rel="modulepreload" crossorigin href="./assets/three.module-b6cb73f2f61fc8-72f3db5430919e92d3c0.js">
     <link rel="modulepreload" crossorigin href="./assets/wind-B1T-c9GT.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-ae2c84f50502.css">
-  <link rel="stylesheet" href="./assets/ui61-4b3f01ef98be6ba3daab.css"><meta name="tow-release" content="61">
+    <link rel="stylesheet" crossorigin href="./assets/index-ae2c84f50502.css" data-tow-required-style130>
+  <link rel="stylesheet" href="./assets/ui61-e13b8b4278ce62a42af7.css" data-tow-required-style130><meta name="tow-release" content="61">
   </head>
   <body>
     <div id="snow-load" role="progressbar" aria-label="Загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4" style="position:fixed;inset:0;z-index:2147483640;background:#081735;color:white;overflow:hidden;font:bold 16px Arial;pointer-events:none">
